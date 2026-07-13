@@ -1,4 +1,5 @@
 import json
+from Status import Status
 from Task import Task
 import uuid
 import os
@@ -11,15 +12,15 @@ class ToDoList:
     
     def view_tasks(self):
         for task in self.tasks:
-            status = "Done" if task.done else "Not Done"
-            print(f"id : {task.id}, Title: {task.title}, priority: {task.priority}, Done: {status}")
+            task_status = Status.DONE if task.done else Status.NOT_DONE
+            print(f"id : {task.id}, Title: {task.get_title()}, priority: {task.get_priority()}, Done: {task_status}")
 
     def sort_tasks(self):
-        self.tasks.sort(key=lambda task: task.priority, reverse=False)  
+        self.tasks.sort(key=lambda task: task.get_priority(), reverse=False)  
 
-    def delete_task(self,id):
+    def delete_task(self,task_id:int):
         for task in self.tasks:
-            if task.id == id:
+            if task.id == task_id:
                 self.tasks.remove(task)
                 break
 
@@ -28,27 +29,25 @@ class ToDoList:
         exit()
 
     def save_tasks(self, filename):
-        print("Saving to:", os.path.abspath(filename))
-        with open(filename, 'w') as file:
-            for task in self.tasks:
-                data = {
+        data = []
+        for task in self.tasks:
+                data.append({
                     'id': task.id,
-                    'title': task.title,
-                    'priority': task.priority,
+                    'title': task.get_title(),
+                    'priority': task.get_priority(),
                     'done': task.done
-                }
-                json.dump(data, file)
-                file.write('\n')
-                
-    def loadData(self):
-        try:
-            with open('tasks.json', 'r') as file:
-                for line in file:
-                    line = line.strip()
+                })
+        with open(filename, 'w') as file:
+          json.dump(data, file)
 
-                    if line == "":
-                      continue
-                    d = json.loads(line)
+
+    def load_data(self):
+        try:
+
+            with open('tasks.json', 'r') as file:
+                data=json.load(file)
+                for d in data:
+
                     id= d["id"]
                     title = d["title"]
                     priority = int(d["priority"])
@@ -62,4 +61,9 @@ class ToDoList:
 
 
 
-       
+    def change_priority(self, task_id:int,new_priority:int):
+        for task in self.tasks:
+            if task.id == task_id:
+                task.change_priority(new_priority)
+                return True
+        return False
