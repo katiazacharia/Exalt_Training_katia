@@ -1,6 +1,6 @@
 
-from Task import Task
-from To_do_list import ToDoList
+from Task1.Task import Task
+from Task1.To_do_list import ToDoList
 class Main:
 
     def __init__(self):

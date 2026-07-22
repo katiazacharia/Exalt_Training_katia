@@ -1,6 +1,6 @@
 import json
-from Status import Status
-from Task import Task
+from Task1.Status import Status
+from Task1.Task import Task
 import uuid
 import os
 class ToDoList:
